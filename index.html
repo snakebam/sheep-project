@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sheep Project</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fafaf7;
+    --ink:#1a1a1a;
+    --mute:#6b6b66;
+    --line:#e6e3da;
+    --line2:#d8d4c8;
+    --paper:#ffffff;
+    --accent:#3a3a36;
+    --good:#2e6b3f;
+    --warn:#b08a2e;
+    --bad:#9a3a3a;
+    --hi:#fff7d6;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 24px rgba(40,40,30,.06);
+    --serif:"EB Garamond","Cormorant Garamond",Georgia,serif;
+    --display:"Cormorant Garamond","EB Garamond",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:15px;line-height:1.45}
+  button,input,textarea,select{font:inherit;color:inherit}
+  a{color:inherit}
+
+  /* ---------- gate ---------- */
+  #gate{
+    position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;
+  }
+  #gate .box{
+    background:var(--paper);border:1px solid var(--line);padding:34px 38px;box-shadow:var(--shadow);
+    max-width:380px;width:92%;text-align:center;
+  }
+  #gate h1{font-family:var(--display);font-weight:500;font-size:34px;margin:0 0 4px;letter-spacing:.5px}
+  #gate p{margin:0 0 18px;color:var(--mute);font-style:italic}
+  #gate input{
+    width:100%;padding:10px 12px;border:1px solid var(--line2);background:#fff;outline:none;
+    text-align:center;letter-spacing:.05em;font-size:16px;
+  }
+  #gate input:focus{border-color:var(--accent)}
+  #gate button{
+    margin-top:12px;width:100%;padding:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;letter-spacing:.05em
+  }
+  #gate .err{color:var(--bad);font-size:13px;height:16px;margin-top:8px}
+
+  /* ---------- top bar ---------- */
+  header.bar{
+    position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);z-index:20;
+    padding:10px 18px;display:flex;align-items:center;gap:14px;
+  }
+  header.bar h1{font-family:var(--display);font-weight:600;font-size:22px;margin:0;letter-spacing:.5px}
+  header.bar .tag{color:var(--mute);font-style:italic;font-size:13px}
+  header.bar .spacer{flex:1}
+  header.bar .who{font-size:13px;color:var(--mute)}
+  header.bar .who input{
+    border:none;border-bottom:1px dotted var(--line2);background:transparent;padding:2px 4px;width:120px;text-align:right
+  }
+  header.bar button.mini{
+    background:transparent;border:1px solid var(--line2);padding:5px 10px;cursor:pointer;font-size:12px;letter-spacing:.05em
+  }
+  header.bar button.mini:hover{border-color:var(--ink)}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:var(--paper)}
+  .tabs button{
+    background:transparent;border:none;border-bottom:2px solid transparent;padding:9px 16px;cursor:pointer;
+    font-family:var(--display);font-size:15px;letter-spacing:.04em;color:var(--mute)
+  }
+  .tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+
+  /* ---------- progress strip ---------- */
+  .strip{
+    background:var(--paper);border-bottom:1px solid var(--line);padding:8px 18px;display:flex;align-items:center;gap:18px;font-size:13px;
+  }
+  .strip .meter{flex:1;height:6px;background:#efece2;position:relative;border:1px solid var(--line)}
+  .strip .meter > span{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+  .strip .pill{padding:2px 8px;border:1px solid var(--line2);border-radius:999px;font-size:12px}
+  .strip .countdown{font-style:italic;color:var(--mute)}
+
+  /* ---------- views ---------- */
+  .view{display:none;padding:14px 18px 60px}
+  .view.on{display:block}
+
+  /* ---------- board ---------- */
+  .board{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:12px;
+  }
+  .spread{
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;min-height:120px;position:relative
+  }
+  .spread .hd{
+    display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer
+  }
+  .spread .hd .num{font-family:var(--display);font-weight:600;font-size:18px}
+  .spread .hd .title{flex:1;font-size:13px;color:var(--mute);font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spread .hd .count{font-size:11px;color:var(--mute);letter-spacing:.05em}
+  .spread .hd .chev{color:var(--mute);font-size:12px;transition:transform .15s}
+  .spread.open .hd .chev{transform:rotate(90deg)}
+  .spread .thumb{
+    aspect-ratio:16/9;background:#f4f1e6;border-bottom:1px solid var(--line);background-size:cover;background-position:center;
+    display:flex;align-items:center;justify-content:center;color:var(--mute);font-style:italic;font-size:12px;cursor:pointer;position:relative
+  }
+  .spread .thumb .ph{user-select:none}
+  .spread .thumb .del{
+    position:absolute;top:4px;right:4px;background:rgba(255,255,255,.85);border:1px solid var(--line2);
+    font-size:10px;padding:1px 5px;cursor:pointer;display:none
+  }
+  .spread .thumb:hover .del{display:block}
+  .spread .meter-mini{height:3px;background:#efece2}
+  .spread .meter-mini > span{display:block;height:100%;background:var(--ink)}
+  .spread .body{display:none;padding:8px 10px 10px}
+  .spread.open .body{display:block}
+  .spread .quote{
+    font-size:12.5px;color:var(--mute);font-style:italic;padding:0 10px 8px;border-bottom:1px dashed var(--line);margin-bottom:8px
+  }
+  .tasks{display:flex;flex-direction:column;gap:4px}
+  .task{
+    display:flex;align-items:center;gap:6px;padding:4px 4px;border-bottom:1px dotted var(--line);font-size:13px;cursor:grab
+  }
+  .task:last-child{border-bottom:none}
+  .task .cb{
+    width:14px;height:14px;border:1px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;background:#fff;flex-shrink:0;cursor:pointer
+  }
+  .task.done .cb::after{content:"✓";font-size:11px}
+  .task.done .lbl{text-decoration:line-through;color:var(--mute)}
+  .task .lbl{flex:1}
+  .task .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--line2);flex-shrink:0
+  }
+  .task[data-status="approved"] .dot{background:var(--good)}
+  .task[data-status="review"] .dot{background:var(--warn)}
+  .task[data-status="block"] .dot{background:var(--bad)}
+  .task .due{font-size:11px;color:var(--mute);font-style:italic}
+  .task .open{
+    background:transparent;border:none;color:var(--mute);cursor:pointer;font-size:11px;padding:0 4px
+  }
+  .task .open:hover{color:var(--ink)}
+  .spread .notes{
+    margin-top:8px;font-size:12px
+  }
+  .spread .notes textarea{
+    width:100%;border:1px solid var(--line);background:#fffdf6;padding:6px;resize:vertical;min-height:40px;font-style:italic;color:var(--accent)
+  }
+  .spread .meta{
+    display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--mute)
+  }
+  .spread .meta input{
+    border:none;border-bottom:1px dotted var(--line2);background:transparent;padding:1px 2px;width:120px;text-align:right
+  }
+
+  /* ---------- misc (assets) ---------- */
+  .misc-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px
+  }
+  .asset{
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column
+  }
+  .asset .img{
+    aspect-ratio:1/1;background:#f4f1e6;background-size:cover;background-position:center;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--mute);font-style:italic;font-size:12px;cursor:pointer;position:relative
+  }
+  .asset .img .del{
+    position:absolute;top:4px;right:4px;background:rgba(255,255,255,.85);border:1px solid var(--line2);font-size:10px;padding:1px 5px;cursor:pointer;display:none
+  }
+  .asset .img:hover .del{display:block}
+  .asset h3{
+    margin:0;padding:6px 8px 0;font-family:var(--display);font-weight:600;font-size:15px
+  }
+  .asset .ed{padding:0 8px 8px;font-size:12px;color:var(--mute);font-style:italic}
+  .asset .ed input,.asset .ed textarea{
+    width:100%;border:none;border-bottom:1px dotted var(--line2);background:transparent;padding:2px 0;color:var(--accent);font-style:italic
+  }
+  .asset .ed textarea{border:1px dotted var(--line2);padding:4px;resize:vertical;min-height:34px;margin-top:4px}
+  .asset.add{
+    align-items:center;justify-content:center;cursor:pointer;color:var(--mute);font-style:italic;min-height:160px
+  }
+  .asset.add:hover{color:var(--ink)}
+
+  /* ---------- calendar ---------- */
+  .cal-head{
+    display:flex;align-items:center;gap:10px;margin-bottom:10px
+  }
+  .cal-head h2{font-family:var(--display);font-weight:600;font-size:22px;margin:0}
+  .cal-head button{
+    background:transparent;border:1px solid var(--line2);padding:4px 10px;cursor:pointer;font-size:12px
+  }
+  .cal-grid{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--line);border:1px solid var(--line)
+  }
+  .cal-grid .dow{
+    background:var(--paper);padding:6px 8px;font-size:11px;letter-spacing:.08em;color:var(--mute);text-transform:uppercase
+  }
+  .cal-cell{
+    background:var(--paper);min-height:96px;padding:4px 6px;font-size:11px;display:flex;flex-direction:column;gap:2px;position:relative
+  }
+  .cal-cell.dim{background:#f6f3ea;color:var(--mute)}
+  .cal-cell.today{outline:2px solid var(--ink);outline-offset:-2px}
+  .cal-cell .dn{font-family:var(--display);font-size:14px;font-weight:600}
+  .cal-cell .pill{
+    background:var(--paper);border:1px solid var(--line2);padding:1px 4px;font-size:10.5px;line-height:1.3;cursor:grab;
+    display:flex;align-items:center;gap:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }
+  .cal-cell .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--line2);flex-shrink:0}
+  .cal-cell .pill[data-status="approved"] .dot{background:var(--good)}
+  .cal-cell .pill[data-status="review"] .dot{background:var(--warn)}
+  .cal-cell .pill[data-status="block"] .dot{background:var(--bad)}
+  .cal-cell .pill.done{text-decoration:line-through;color:var(--mute)}
+  .cal-cell.drop{background:var(--hi)}
+  .cal-side{
+    margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mute)
+  }
+  .cal-side .pill{
+    background:var(--paper);border:1px solid var(--line2);padding:3px 8px;cursor:grab;font-size:11px;color:var(--ink)
+  }
+
+  /* ---------- modal ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(20,18,14,.35);display:none;align-items:flex-start;justify-content:center;
+    z-index:40;padding:6vh 16px;overflow-y:auto
+  }
+  .scrim.on{display:flex}
+  .modal{
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);max-width:560px;width:100%;padding:18px 20px;
+  }
+  .modal h2{font-family:var(--display);font-weight:600;margin:0 0 2px;font-size:22px}
+  .modal .sub{color:var(--mute);font-style:italic;font-size:13px;margin-bottom:12px}
+  .modal .row{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .modal label{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em}
+  .modal input[type=date],.modal select{
+    border:1px solid var(--line2);background:#fff;padding:5px 8px
+  }
+  .modal .seg{display:flex;border:1px solid var(--line2)}
+  .modal .seg button{
+    background:#fff;border:none;border-left:1px solid var(--line2);padding:5px 10px;cursor:pointer;font-size:12px
+  }
+  .modal .seg button:first-child{border-left:none}
+  .modal .seg button.on{background:var(--ink);color:#fff}
+  .modal h3{font-family:var(--display);font-weight:600;font-size:15px;margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+  .comment{
+    border-bottom:1px dashed var(--line);padding:6px 0;font-size:13px
+  }
+  .comment .who{font-weight:600}
+  .comment .when{color:var(--mute);font-style:italic;font-size:11px;margin-left:6px}
+  .comment.approval{background:#f3f6f0;padding:6px 8px;border:1px dashed #c8d5bf;margin:4px 0}
+  .comment.approval .who{color:var(--good)}
+  .comment .x{
+    float:right;background:transparent;border:none;color:var(--mute);cursor:pointer;font-size:11px
+  }
+  .modal .add-comment{
+    display:flex;gap:6px;margin-top:8px
+  }
+  .modal .add-comment textarea{
+    flex:1;border:1px solid var(--line2);padding:6px;min-height:48px;resize:vertical;background:#fffdf6
+  }
+  .modal .add-comment button{
+    padding:6px 12px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;align-self:flex-end
+  }
+  .modal .close{
+    background:transparent;border:none;float:right;font-size:18px;cursor:pointer;color:var(--mute)
+  }
+  .modal .footer{display:flex;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--mute)}
+  .modal .footer button.approve{
+    background:var(--good);color:#fff;border:none;padding:6px 14px;cursor:pointer;letter-spacing:.05em
+  }
+  .modal .footer .left{display:flex;gap:6px}
+
+  /* ---------- empty hint ---------- */
+  .hint{padding:14px;color:var(--mute);font-style:italic;text-align:center}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;font-size:13px;
+    box-shadow:var(--shadow);opacity:0;transition:opacity .2s;pointer-events:none;z-index:60
+  }
+  .toast.on{opacity:1}
+
+  /* ---------- export modal extra ---------- */
+  textarea.json{
+    width:100%;min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;border:1px solid var(--line2);padding:8px
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ GATE ============ -->
+<div id="gate">
+  <div class="box">
+    <h1>The Sheep Project</h1>
+    <p>“Lord, hast thou here thy ninety and nine?”</p>
+    <input id="gate-pw" type="password" placeholder="enter the fold" autocomplete="off">
+    <button id="gate-go">Enter</button>
+    <div class="err" id="gate-err"></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" style="display:none">
+
+  <header class="bar">
+    <h1>The Sheep Project</h1>
+    <span class="tag">a children's book — 15 spreads</span>
+    <span class="spacer"></span>
+    <span class="who">signed in as <input id="me" placeholder="your name"></span>
+    <button class="mini" id="btn-export">Export</button>
+    <button class="mini" id="btn-import">Import</button>
+    <button class="mini" id="btn-reset" title="Reset everything">Reset</button>
+    <button class="mini" id="btn-lock">Lock</button>
+  </header>
+
+  <div class="tabs">
+    <button class="on" data-tab="board">Spreads</button>
+    <button data-tab="misc">Designs &amp; Misc</button>
+    <button data-tab="cal">Calendar</button>
+  </div>
+
+  <div class="strip">
+    <span class="pill" id="pill-total">0 / 0 tasks</span>
+    <div class="meter"><span id="meter-bar" style="width:0%"></span></div>
+    <span class="pill" id="pill-approved">0 approved</span>
+    <span class="countdown" id="countdown">—</span>
+  </div>
+
+  <!-- BOARD VIEW -->
+  <section id="view-board" class="view on">
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- MISC VIEW -->
+  <section id="view-misc" class="view">
+    <div class="misc-grid" id="misc"></div>
+  </section>
+
+  <!-- CALENDAR VIEW -->
+  <section id="view-cal" class="view">
+    <div class="cal-head">
+      <button id="cal-prev">‹</button>
+      <h2 id="cal-title">—</h2>
+      <button id="cal-next">›</button>
+      <span class="spacer" style="flex:1"></span>
+      <button id="cal-today">Today</button>
+    </div>
+    <div class="cal-grid" id="cal"></div>
+    <div class="cal-side">
+      <strong style="color:var(--ink);font-family:var(--display);font-size:14px">Unscheduled:</strong>
+      <span id="cal-unscheduled"></span>
+    </div>
+  </section>
+</div>
+
+<!-- ============ TASK MODAL ============ -->
+<div class="scrim" id="scrim">
+  <div class="modal" id="modal">
+    <button class="close" id="m-close">×</button>
+    <h2 id="m-title">Task</h2>
+    <div class="sub" id="m-sub">Spread</div>
+
+    <div class="row">
+      <label>Status</label>
+      <div class="seg" id="m-status">
+        <button data-v="open">Open</button>
+        <button data-v="review">In review</button>
+        <button data-v="approved">Approved</button>
+        <button data-v="block">Blocked</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>Due</label>
+      <input type="date" id="m-due">
+      <label style="margin-left:auto">Done</label>
+      <input type="checkbox" id="m-done">
+    </div>
+
+    <h3>Comments &amp; approvals</h3>
+    <div id="m-comments"></div>
+    <div class="add-comment">
+      <textarea id="m-newcomment" placeholder="leave a note…"></textarea>
+      <button id="m-addcomment">Post</button>
+    </div>
+
+    <div class="footer">
+      <div class="left">
+        <button class="mini" id="m-approve" style="background:var(--good);color:#fff;border:none;padding:6px 12px;cursor:pointer">✓ Approve</button>
+      </div>
+      <span id="m-id" style="font-family:ui-monospace,monospace;font-size:10px"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXPORT/IMPORT MODAL ============ -->
+<div class="scrim" id="ei-scrim">
+  <div class="modal">
+    <button class="close" id="ei-close">×</button>
+    <h2 id="ei-title">Export</h2>
+    <div class="sub" id="ei-sub">Copy this JSON to share project state. Paste over it and click Load to import.</div>
+    <textarea class="json" id="ei-text"></textarea>
+    <div class="footer">
+      <div class="left">
+        <button class="mini" id="ei-copy">Copy</button>
+        <button class="mini" id="ei-download">Download .json</button>
+        <button class="mini" id="ei-load" style="background:var(--ink);color:#fff;border:none">Load</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ============================================================
+   SHEEP PROJECT — single-file artist board
+   Password: sheepyawntoo
+   Persistence: localStorage (key: sheep.v1)
+   Optional cloud sync: Firebase Realtime Database
+============================================================ */
+
+/* ---- FIREBASE (optional, for shared comments/approvals) ----
+   1. Go to console.firebase.google.com → Add project (skip Analytics)
+   2. Build → Realtime Database → Create database → "Start in test mode"
+   3. Project settings (gear) → Your apps → </> (web) → register
+   4. Copy the firebaseConfig object and paste it below.
+   Until configured, the app works fine in local-only mode.
+------------------------------------------------------------- */
+const FIREBASE_CONFIG = null;
+/* Example:
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "your-app.firebaseapp.com",
+  databaseURL: "https://your-app-default-rtdb.firebaseio.com",
+  projectId: "your-app",
+  appId: "1:123:web:abc"
+};
+*/
+const FIREBASE_ROOM = "sheep-project"; // change if you want separate boards
+
+const PW = "sheepyawntoo";
+const LS_KEY = "sheep.v1";
+const DEADLINE_WEEKS = 5;
+
+/* ----- spread definitions (from the Trello screenshot) ----- */
+const SPREAD_DEFS = [
+  { n:"1–3", title:"Combined opener — three-in-one", quote:"The Ninety &amp; Nine" },
+  { n:"4",  title:"Ninety and nine safely lay in the shelter of the fold", quote:"There were ninety and nine that safely lay In the shelter of the fold." },
+  { n:"5",  title:"One was out on the hills, far from the gates of gold", quote:"But one was out on the hills away, Far off from the gates of gold — Away on the mountains wild and bare." },
+  { n:"6",  title:"Lord, are not these enough for thee?", quote:"Lord, thou hast here thy ninety and nine. Are they not enough for thee?" },
+  { n:"7",  title:"Rough and steep — into the desert", quote:"And although the road be rough and steep, I go to the desert to find my sheep." },
+  { n:"8",  title:"Waters crossed, the night dark", quote:"But none of the ransomed ever knew How deep were the waters crossed…" },
+  { n:"9",  title:"Out in the desert he heard its cry", quote:"Out in the desert he heard its cry — sick and helpless and ready to die." },
+  { n:"10", title:"Blood drops along the mountain's track", quote:"Lord, what are these blood drops all the way That mark out the mountain's track?" },
+  { n:"11", title:"Pierced hands", quote:"Lord, why are these hands so rent and torn? They're pierced tonight by many a thorn." },
+  { n:"12", title:"Up from the rocky steep — to the gate of Heav'n", quote:"But all thru' the mountains, thunder-riv'n, And up from the rocky steep, There rose such a cry to the gate of Heav'n." },
+  { n:"13", title:"Rejoice, I have found my sheep!", quote:"Rejoice, I have found my sheep! And the angels echoed around the throne, Rejoice, for the Lord brings back his own." },
+  { n:"14", title:"The sheep is washed before joining the herd again", quote:"The sheep is washed before joining the herd again." },
+  { n:"15", title:"Loops back to spread 4 — safely lay", quote:"Loops back to [spread 4] where they safely lay." },
+];
+
+const TASK_DEFS = [
+  { key:"rough",    label:"Rough sketch" },
+  { key:"refined",  label:"Refined sketch" },
+  { key:"render",   label:"Rendering" },
+  { key:"texture",  label:"Texturing" },
+];
+
+const MISC_DEFAULTS = [
+  { id:"misc-color", title:"Colour panel / palette",   note:"the master palette guiding all spreads" },
+  { id:"misc-char-sheep", title:"Sheep (the lost one)", note:"design + expressions" },
+  { id:"misc-char-shepherd", title:"Shepherd",          note:"silhouette, robes, staff, hands" },
+  { id:"misc-char-angels",   title:"Angels",            note:"chorus / throne scene" },
+  { id:"misc-env-fold",      title:"The fold",          note:"safe pasture environment" },
+  { id:"misc-env-mountain",  title:"Mountains / desert",note:"hostile environment notes" },
+  { id:"misc-typography",    title:"Typography / titles", note:"display font, ornamental capitals" },
+  { id:"misc-cover",         title:"Cover",             note:"hero composition" },
+];
+
+/* ----- state ----- */
+let state = load();
+
+function blankState(){
+  const today = new Date();
+  const deadline = new Date(today.getTime() + DEADLINE_WEEKS*7*86400000);
+  const spreads = SPREAD_DEFS.map((s,i)=>({
+    idx:i, n:s.n, title:s.title, quote:s.quote,
+    open: i<2,
+    thumb:"",
+    notes:"",
+    illustrator:"",
+    tasks: TASK_DEFS.map(t=>({
+      id:`s${i}-${t.key}`,
+      key:t.key, label:t.label,
+      done:false, status:"open", due:"", comments:[]
+    }))
+  }));
+  const misc = MISC_DEFAULTS.map(m=>({
+    id:m.id, title:m.title, note:m.note, image:"",
+    done:false, status:"open", due:"", comments:[]
+  }));
+  return { v:1, me:"", deadline: iso(deadline), spreads, misc, calMonth: iso(today).slice(0,7) };
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(LS_KEY));
+    if(s && s.v===1) return migrate(s);
+  }catch(e){}
+  return blankState();
+}
+function migrate(s){
+  // ensure all spreads/tasks exist
+  const fresh = blankState();
+  for(const fs of fresh.spreads){
+    const old = s.spreads?.find(x=>x.idx===fs.idx);
+    if(!old) continue;
+    fs.open = old.open ?? fs.open;
+    fs.thumb = old.thumb || "";
+    fs.notes = old.notes || "";
+    fs.illustrator = old.illustrator || "";
+    for(const ft of fs.tasks){
+      const ot = old.tasks?.find(t=>t.key===ft.key);
+      if(ot){
+        ft.done=!!ot.done; ft.status=ot.status||"open";
+        ft.due=ot.due||""; ft.comments=ot.comments||[];
+      }
+    }
+  }
+  for(const fm of fresh.misc){
+    const om = s.misc?.find(x=>x.id===fm.id);
+    if(om){
+      fm.image=om.image||""; fm.note=om.note||fm.note;
+      fm.done=!!om.done; fm.status=om.status||"open";
+      fm.due=om.due||""; fm.comments=om.comments||[];
+    }
+  }
+  fresh.me = s.me || "";
+  fresh.deadline = s.deadline || fresh.deadline;
+  fresh.calMonth = s.calMonth || fresh.calMonth;
+  return fresh;
+}
+function save(){ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+function iso(d){ return d.toISOString().slice(0,10); }
+function fmtDate(d){
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+}
+
+/* ----- gate ----- */
+const gate = document.getElementById("gate");
+const gatePw = document.getElementById("gate-pw");
+const gateGo = document.getElementById("gate-go");
+const gateErr = document.getElementById("gate-err");
+function tryUnlock(){
+  if(gatePw.value === PW){
+    sessionStorage.setItem("sheep.unlocked","1");
+    gate.style.display="none";
+    document.getElementById("app").style.display="";
+    renderAll();
+  } else {
+    gateErr.textContent = "not quite — try again";
+    gatePw.value=""; gatePw.focus();
+  }
+}
+gateGo.addEventListener("click", tryUnlock);
+gatePw.addEventListener("keydown", e=>{ if(e.key==="Enter") tryUnlock(); });
+if(sessionStorage.getItem("sheep.unlocked")==="1"){
+  gate.style.display="none";
+  document.getElementById("app").style.display="";
+}
+
+/* ----- tabs ----- */
+document.querySelectorAll(".tabs button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
+    document.getElementById("view-"+b.dataset.tab).classList.add("on");
+    if(b.dataset.tab==="cal") renderCal();
+  });
+});
+
+/* ----- me ----- */
+const meInput = document.getElementById("me");
+meInput.value = state.me || "";
+meInput.addEventListener("input", ()=>{ state.me = meInput.value; save(); });
+
+/* ----- top buttons ----- */
+document.getElementById("btn-lock").addEventListener("click",()=>{
+  sessionStorage.removeItem("sheep.unlocked");
+  location.reload();
+});
+document.getElementById("btn-reset").addEventListener("click",()=>{
+  if(confirm("Reset ALL tasks, comments, images and notes? This cannot be undone.")){
+    state = blankState();
+    state.me = meInput.value;
+    save(); renderAll();
+    toast("Reset");
+  }
+});
+document.getElementById("btn-export").addEventListener("click",()=> openExport(false));
+document.getElementById("btn-import").addEventListener("click",()=> openExport(true));
+
+/* ----- board render ----- */
+const board = document.getElementById("board");
+function renderBoard(){
+  board.innerHTML = "";
+  state.spreads.forEach((s,si)=>{
+    const el = document.createElement("div");
+    el.className = "spread"+(s.open?" open":"");
+    const total = s.tasks.length;
+    const done = s.tasks.filter(t=>t.done).length;
+    const pct = total ? Math.round(done/total*100) : 0;
+
+    el.innerHTML = `
+      <div class="hd">
+        <span class="num">${s.n}</span>
+        <span class="title">${s.title}</span>
+        <span class="count">${done}/${total}</span>
+        <span class="chev">▸</span>
+      </div>
+      <div class="thumb" data-thumb="${si}" style="${s.thumb?`background-image:url('${s.thumb}')`:''}">
+        ${s.thumb? `<button class="del" data-delthumb="${si}">remove</button>` : `<span class="ph">+ thumbnail</span>`}
+      </div>
+      <div class="meter-mini"><span style="width:${pct}%"></span></div>
+      <div class="quote">${s.quote}</div>
+      <div class="body">
+        <div class="tasks">
+          ${s.tasks.map(t=>`
+            <div class="task ${t.done?'done':''}" data-status="${t.status}" data-sid="${si}" data-tid="${t.id}" draggable="true">
+              <span class="cb" data-cb="${si}|${t.id}"></span>
+              <span class="lbl">${t.label}</span>
+              <span class="dot"></span>
+              <span class="due">${t.due? fmtDate(new Date(t.due)) : ''}</span>
+              <button class="open" data-open="${si}|${t.id}">notes</button>
+            </div>
+          `).join("")}
+        </div>
+        <div class="notes">
+          <textarea data-notes="${si}" placeholder="spread notes / direction…">${escapeAttr(s.notes)}</textarea>
+        </div>
+        <div class="meta">
+          <span>illustrator: <input data-illu="${si}" value="${escapeAttr(s.illustrator)}" placeholder="—"></span>
+        </div>
+      </div>
+    `;
+    board.appendChild(el);
+  });
+
+  // wire interactions
+  board.querySelectorAll(".hd").forEach(h=>{
+    h.addEventListener("click",()=>{
+      const sp = h.parentElement;
+      sp.classList.toggle("open");
+      const idx = [...board.children].indexOf(sp);
+      state.spreads[idx].open = sp.classList.contains("open");
+      save();
+    });
+  });
+  board.querySelectorAll("[data-thumb]").forEach(t=>{
+    t.addEventListener("click",(e)=>{
+      if(e.target.dataset.delthumb!==undefined) return;
+      pickImage(img=>{
+        state.spreads[+t.dataset.thumb].thumb = img;
+        save(); renderBoard(); updateStrip();
+      });
+    });
+  });
+  board.querySelectorAll("[data-delthumb]").forEach(b=>{
+    b.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      state.spreads[+b.dataset.delthumb].thumb="";
+      save(); renderBoard();
+    });
+  });
+  board.querySelectorAll("[data-cb]").forEach(c=>{
+    c.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      const [si,tid] = c.dataset.cb.split("|");
+      const t = state.spreads[+si].tasks.find(x=>x.id===tid);
+      t.done = !t.done;
+      save(); renderBoard(); updateStrip();
+    });
+  });
+  board.querySelectorAll("[data-open]").forEach(b=>{
+    b.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      const [si,tid] = b.dataset.open.split("|");
+      openTaskModal({kind:"spread", si:+si, tid});
+    });
+  });
+  board.querySelectorAll("[data-notes]").forEach(t=>{
+    t.addEventListener("input",()=>{
+      state.spreads[+t.dataset.notes].notes = t.value;
+      save();
+    });
+  });
+  board.querySelectorAll("[data-illu]").forEach(t=>{
+    t.addEventListener("input",()=>{
+      state.spreads[+t.dataset.illu].illustrator = t.value;
+      save();
+    });
+  });
+
+  // drag tasks (to calendar)
+  board.querySelectorAll(".task").forEach(t=>{
+    t.addEventListener("dragstart",e=>{
+      e.dataTransfer.setData("text/sheep", JSON.stringify({kind:"spread", si:+t.dataset.sid, tid:t.dataset.tid}));
+      e.dataTransfer.effectAllowed="move";
+    });
+  });
+}
+
+/* ----- misc render ----- */
+const miscEl = document.getElementById("misc");
+function renderMisc(){
+  miscEl.innerHTML = "";
+  state.misc.forEach((m,mi)=>{
+    const el = document.createElement("div");
+    el.className = "asset task";
+    el.dataset.status = m.status;
+    el.draggable = true;
+    el.innerHTML = `
+      <div class="img" data-mimg="${mi}" style="${m.image?`background-image:url('${m.image}')`:''}">
+        ${m.image? `<button class="del" data-delmimg="${mi}">remove</button>` : `<span>+ image</span>`}
+      </div>
+      <h3>${m.title}</h3>
+      <div class="ed">
+        <textarea data-mnote="${mi}" placeholder="notes…">${escapeAttr(m.note||"")}</textarea>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;align-items:center">
+          <label style="cursor:pointer">
+            <input type="checkbox" data-mdone="${mi}" ${m.done?"checked":""}> done
+          </label>
+          <button class="open" data-mopen="${mi}" style="background:transparent;border:none;color:var(--mute);cursor:pointer">notes / comments</button>
+        </div>
+      </div>
+    `;
+    miscEl.appendChild(el);
+  });
+
+  // add-new card
+  const add = document.createElement("div");
+  add.className = "asset add";
+  add.innerHTML = `<span>+ add design / asset</span>`;
+  add.addEventListener("click",()=>{
+    const title = prompt("Name this asset (e.g. 'Crown design'):");
+    if(!title) return;
+    state.misc.push({
+      id:"misc-"+Date.now(), title, note:"", image:"",
+      done:false, status:"open", due:"", comments:[]
+    });
+    save(); renderMisc();
+  });
+  miscEl.appendChild(add);
+
+  miscEl.querySelectorAll("[data-mimg]").forEach(t=>{
+    t.addEventListener("click",e=>{
+      if(e.target.dataset.delmimg!==undefined) return;
+      pickImage(img=>{
+        state.misc[+t.dataset.mimg].image = img;
+        save(); renderMisc();
+      });
+    });
+  });
+  miscEl.querySelectorAll("[data-delmimg]").forEach(b=>{
+    b.addEventListener("click",e=>{
+      e.stopPropagation();
+      state.misc[+b.dataset.delmimg].image="";
+      save(); renderMisc();
+    });
+  });
+  miscEl.querySelectorAll("[data-mnote]").forEach(t=>{
+    t.addEventListener("input",()=>{
+      state.misc[+t.dataset.mnote].note = t.value; save();
+    });
+  });
+  miscEl.querySelectorAll("[data-mdone]").forEach(c=>{
+    c.addEventListener("change",()=>{
+      state.misc[+c.dataset.mdone].done = c.checked; save(); updateStrip();
+    });
+  });
+  miscEl.querySelectorAll("[data-mopen]").forEach(b=>{
+    b.addEventListener("click",()=> openTaskModal({kind:"misc", mi:+b.dataset.mopen}));
+  });
+  // drag misc to calendar
+  miscEl.querySelectorAll(".asset").forEach((el,idx)=>{
+    if(el.classList.contains("add")) return;
+    el.addEventListener("dragstart",e=>{
+      e.dataTransfer.setData("text/sheep", JSON.stringify({kind:"misc", mi:idx}));
+    });
+  });
+}
+
+/* ----- calendar ----- */
+const calEl = document.getElementById("cal");
+const calTitle = document.getElementById("cal-title");
+const calUnsched = document.getElementById("cal-unscheduled");
+function renderCal(){
+  const [y,m] = state.calMonth.split("-").map(Number);
+  const first = new Date(y,m-1,1);
+  const startDow = first.getDay(); // 0=Sun
+  const daysInMonth = new Date(y,m,0).getDate();
+  const prevDays = new Date(y,m-1,0).getDate();
+  calTitle.textContent = first.toLocaleDateString(undefined,{month:"long", year:"numeric"});
+  calEl.innerHTML = "";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(d=>{
+    const h=document.createElement("div"); h.className="dow"; h.textContent=d; calEl.appendChild(h);
+  });
+  const todayIso = iso(new Date());
+  // collect tasks by date
+  const byDate = {};
+  function add(t, dateStr, ref){
+    if(!dateStr) return;
+    (byDate[dateStr]=byDate[dateStr]||[]).push({t, ref});
+  }
+  state.spreads.forEach((s,si)=> s.tasks.forEach(t=>add(t,t.due,{kind:"spread",si,tid:t.id})));
+  state.misc.forEach((m,mi)=> add(m, m.due, {kind:"misc", mi}));
+
+  // deadline marker
+  const deadlineIso = state.deadline;
+
+  const total = startDow + daysInMonth;
+  const rows = Math.ceil(total/7);
+  for(let i=0;i<rows*7;i++){
+    const cell = document.createElement("div");
+    cell.className="cal-cell";
+    let dnum, dateIso, dim=false;
+    if(i<startDow){
+      dnum = prevDays - startDow + 1 + i;
+      const d = new Date(y,m-2,dnum); dateIso = iso(d); dim=true;
+    } else if(i<startDow+daysInMonth){
+      dnum = i - startDow + 1;
+      const d = new Date(y,m-1,dnum); dateIso = iso(d);
+    } else {
+      dnum = i - startDow - daysInMonth + 1;
+      const d = new Date(y,m,dnum); dateIso = iso(d); dim=true;
+    }
+    if(dim) cell.classList.add("dim");
+    if(dateIso===todayIso) cell.classList.add("today");
+    cell.innerHTML = `<div class="dn">${dnum}</div>`;
+    if(dateIso===deadlineIso){
+      const dl=document.createElement("div");
+      dl.innerHTML = `<span style="font-style:italic;color:var(--bad);font-size:11px">★ deadline</span>`;
+      cell.appendChild(dl);
+    }
+    (byDate[dateIso]||[]).forEach(({t,ref})=>{
+      const p = document.createElement("div");
+      p.className = "pill"+(t.done?" done":"");
+      p.dataset.status = t.status;
+      p.draggable = true;
+      const lbl = ref.kind==="spread"
+        ? `${state.spreads[ref.si].n} · ${t.label}`
+        : `${t.title}`;
+      p.innerHTML = `<span class="dot"></span><span>${lbl}</span>`;
+      p.addEventListener("click",()=> openTaskModal(ref));
+      p.addEventListener("dragstart",e=>{
+        e.dataTransfer.setData("text/sheep", JSON.stringify(ref));
+      });
+      cell.appendChild(p);
+    });
+    // drop target
+    cell.addEventListener("dragover",e=>{ e.preventDefault(); cell.classList.add("drop"); });
+    cell.addEventListener("dragleave",()=> cell.classList.remove("drop"));
+    cell.addEventListener("drop",e=>{
+      e.preventDefault(); cell.classList.remove("drop");
+      try{
+        const ref = JSON.parse(e.dataTransfer.getData("text/sheep"));
+        setDue(ref, dateIso);
+      }catch(err){}
+    });
+    calEl.appendChild(cell);
+  }
+
+  // unscheduled
+  calUnsched.innerHTML = "";
+  let any=false;
+  state.spreads.forEach((s,si)=> s.tasks.forEach(t=>{
+    if(!t.due && !t.done){
+      any=true;
+      const p=document.createElement("span");
+      p.className="pill"; p.draggable=true;
+      p.textContent = `${s.n} · ${t.label}`;
+      const ref={kind:"spread",si,tid:t.id};
+      p.addEventListener("dragstart",e=> e.dataTransfer.setData("text/sheep", JSON.stringify(ref)));
+      p.addEventListener("click",()=> openTaskModal(ref));
+      calUnsched.appendChild(p);
+    }
+  }));
+  state.misc.forEach((m,mi)=>{
+    if(!m.due && !m.done){
+      any=true;
+      const p=document.createElement("span");
+      p.className="pill"; p.draggable=true;
+      p.textContent = m.title;
+      const ref={kind:"misc",mi};
+      p.addEventListener("dragstart",e=> e.dataTransfer.setData("text/sheep", JSON.stringify(ref)));
+      p.addEventListener("click",()=> openTaskModal(ref));
+      calUnsched.appendChild(p);
+    }
+  });
+  if(!any) calUnsched.innerHTML = `<span style="font-style:italic">— all tasks scheduled —</span>`;
+}
+function setDue(ref, dateIso){
+  const t = getTask(ref);
+  if(!t) return;
+  t.due = dateIso;
+  save(); renderCal(); renderBoard();
+}
+document.getElementById("cal-prev").addEventListener("click",()=>{
+  let [y,m]=state.calMonth.split("-").map(Number); m--; if(m<1){m=12;y--;}
+  state.calMonth = `${y}-${String(m).padStart(2,"0")}`; save(); renderCal();
+});
+document.getElementById("cal-next").addEventListener("click",()=>{
+  let [y,m]=state.calMonth.split("-").map(Number); m++; if(m>12){m=1;y++;}
+  state.calMonth = `${y}-${String(m).padStart(2,"0")}`; save(); renderCal();
+});
+document.getElementById("cal-today").addEventListener("click",()=>{
+  state.calMonth = iso(new Date()).slice(0,7); save(); renderCal();
+});
+
+/* ----- task modal ----- */
+const scrim = document.getElementById("scrim");
+let currentRef = null;
+function getTask(ref){
+  if(!ref) return null;
+  if(ref.kind==="spread") return state.spreads[ref.si].tasks.find(x=>x.id===ref.tid);
+  if(ref.kind==="misc") return state.misc[ref.mi];
+}
+function openTaskModal(ref){
+  currentRef = ref;
+  const t = getTask(ref);
+  if(!t) return;
+  document.getElementById("m-title").innerHTML =
+    ref.kind==="spread"
+      ? `${t.label}`
+      : `${t.title}`;
+  document.getElementById("m-sub").innerHTML =
+    ref.kind==="spread"
+      ? `Spread ${state.spreads[ref.si].n} — <em>${state.spreads[ref.si].title}</em>`
+      : `Design / misc asset`;
+  document.getElementById("m-due").value = t.due || "";
+  document.getElementById("m-done").checked = !!t.done;
+  document.getElementById("m-id").textContent = t.id || ref.kind+":"+(ref.mi??ref.tid);
+  document.querySelectorAll("#m-status button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.v===(t.status||"open"));
+  });
+  renderComments();
+  scrim.classList.add("on");
+}
+function renderComments(){
+  const t = getTask(currentRef);
+  const wrap = document.getElementById("m-comments");
+  wrap.innerHTML = "";
+  if(!t.comments?.length){
+    wrap.innerHTML = `<div style="color:var(--mute);font-style:italic;font-size:13px">no comments yet — be the first.</div>`;
+    return;
+  }
+  t.comments.forEach((c,ci)=>{
+    const el = document.createElement("div");
+    el.className = "comment"+(c.kind==="approval"?" approval":"");
+    el.innerHTML = `
+      <button class="x" data-rm="${ci}" title="delete">×</button>
+      <span class="who">${escapeHtml(c.who||"anon")}</span>
+      <span class="when">${new Date(c.t).toLocaleString()}</span>
+      <div>${c.kind==="approval"?"<strong>✓ approved</strong> — ":""}${escapeHtml(c.body||"")}</div>
+    `;
+    wrap.appendChild(el);
+  });
+  wrap.querySelectorAll("[data-rm]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      t.comments.splice(+b.dataset.rm,1);
+      save(); renderComments();
+    });
+  });
+}
+document.getElementById("m-close").addEventListener("click",()=> scrim.classList.remove("on"));
+scrim.addEventListener("click",e=>{ if(e.target===scrim) scrim.classList.remove("on"); });
+document.querySelectorAll("#m-status button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const t = getTask(currentRef);
+    t.status = b.dataset.v;
+    save();
+    document.querySelectorAll("#m-status button").forEach(x=>x.classList.toggle("on", x===b));
+    renderBoard(); renderMisc(); updateStrip();
+    if(document.getElementById("view-cal").classList.contains("on")) renderCal();
+  });
+});
+document.getElementById("m-due").addEventListener("change",e=>{
+  const t = getTask(currentRef); t.due = e.target.value; save();
+  renderBoard();
+  if(document.getElementById("view-cal").classList.contains("on")) renderCal();
+});
+document.getElementById("m-done").addEventListener("change",e=>{
+  const t = getTask(currentRef); t.done = e.target.checked; save();
+  renderBoard(); renderMisc(); updateStrip();
+  if(document.getElementById("view-cal").classList.contains("on")) renderCal();
+});
+document.getElementById("m-addcomment").addEventListener("click",()=>{
+  const body = document.getElementById("m-newcomment").value.trim();
+  if(!body) return;
+  const t = getTask(currentRef);
+  t.comments = t.comments || [];
+  t.comments.push({ who: state.me || "anon", t: Date.now(), body, kind:"comment" });
+  document.getElementById("m-newcomment").value="";
+  save(); renderComments();
+});
+document.getElementById("m-approve").addEventListener("click",()=>{
+  const t = getTask(currentRef);
+  t.status = "approved";
+  t.comments = t.comments || [];
+  t.comments.push({ who: state.me || "anon", t: Date.now(), body: "", kind:"approval" });
+  save(); renderComments();
+  document.querySelectorAll("#m-status button").forEach(x=>x.classList.toggle("on", x.dataset.v==="approved"));
+  renderBoard(); renderMisc(); updateStrip();
+  toast("Approved");
+});
+
+/* ----- strip ----- */
+function updateStrip(){
+  const tasks = [];
+  state.spreads.forEach(s=> s.tasks.forEach(t=> tasks.push(t)));
+  state.misc.forEach(m=> tasks.push(m));
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.done).length;
+  const approved = tasks.filter(t=>t.status==="approved").length;
+  document.getElementById("pill-total").textContent = `${done} / ${total} done`;
+  document.getElementById("pill-approved").textContent = `${approved} approved`;
+  document.getElementById("meter-bar").style.width = total? (done/total*100).toFixed(1)+"%":"0%";
+
+  const dl = new Date(state.deadline);
+  const days = Math.ceil((dl - new Date())/86400000);
+  const cd = document.getElementById("countdown");
+  if(isNaN(days)) cd.textContent="";
+  else if(days>1) cd.textContent = `${days} days until ${dl.toLocaleDateString()}`;
+  else if(days===1) cd.textContent = `1 day — tomorrow is the deadline`;
+  else if(days===0) cd.textContent = `today is the deadline`;
+  else cd.textContent = `${-days} days past deadline`;
+  cd.addEventListener("dblclick", editDeadline, {once:true});
+}
+function editDeadline(){
+  const v = prompt("Deadline (YYYY-MM-DD):", state.deadline);
+  if(v && /^\d{4}-\d{2}-\d{2}$/.test(v)){ state.deadline = v; save(); updateStrip(); }
+}
+
+/* ----- export / import ----- */
+const ei = document.getElementById("ei-scrim");
+document.getElementById("ei-close").addEventListener("click",()=> ei.classList.remove("on"));
+ei.addEventListener("click",e=>{ if(e.target===ei) ei.classList.remove("on"); });
+function openExport(forImport){
+  document.getElementById("ei-title").textContent = forImport ? "Import" : "Export";
+  document.getElementById("ei-sub").textContent = forImport
+    ? "Paste shared JSON below and click Load to replace local state."
+    : "Copy this JSON to share, or hand someone a snapshot. Paste back over it to import.";
+  document.getElementById("ei-text").value = forImport ? "" : JSON.stringify(state, null, 2);
+  ei.classList.add("on");
+}
+document.getElementById("ei-copy").addEventListener("click",async ()=>{
+  const t = document.getElementById("ei-text");
+  await navigator.clipboard.writeText(t.value);
+  toast("Copied");
+});
+document.getElementById("ei-download").addEventListener("click",()=>{
+  const blob = new Blob([document.getElementById("ei-text").value],{type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sheep-project-${iso(new Date())}.json`;
+  a.click();
+});
+document.getElementById("ei-load").addEventListener("click",()=>{
+  try{
+    const s = JSON.parse(document.getElementById("ei-text").value);
+    if(!s || s.v!==1) throw new Error("not a sheep project file");
+    state = migrate(s);
+    save(); renderAll();
+    ei.classList.remove("on");
+    toast("Imported");
+  }catch(err){
+    alert("Couldn't parse JSON: "+err.message);
+  }
+});
+
+/* ----- image picker w/ thumbnail compression ----- */
+function pickImage(cb){
+  const inp = document.createElement("input");
+  inp.type="file"; inp.accept="image/*";
+  inp.onchange = ()=>{
+    const f = inp.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const max = 600;
+        const sc = Math.min(1, max/Math.max(img.width,img.height));
+        const w = Math.round(img.width*sc), h = Math.round(img.height*sc);
+        const c = document.createElement("canvas");
+        c.width=w; c.height=h;
+        c.getContext("2d").drawImage(img,0,0,w,h);
+        cb(c.toDataURL("image/jpeg",0.78));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
+
+/* ----- helpers ----- */
+function escapeHtml(s){ return (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+function escapeAttr(s){ return escapeHtml(s).replace(/'/g,"&#39;"); }
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> t.classList.remove("on"), 1400);
+}
+
+/* ----- render all ----- */
+function renderAll(){ renderBoard(); renderMisc(); updateStrip(); renderCal(); }
+renderAll();
+
+/* ============================================================
+   FIREBASE CLOUD SYNC (optional)
+   Whole-state sync, debounced; comments merge by id to avoid
+   collisions when two people post at once.
+============================================================ */
+let fb = null;          // { app, db, dbRef, auth }
+let fbSuppress = false; // ignore our own writes when applying remote snapshot
+let fbWriteTimer = null;
+
+async function initFirebase(){
+  if(!FIREBASE_CONFIG) return;
+  try {
+    const [{ initializeApp }, { getDatabase, ref, onValue, set, get, serverTimestamp }, { getAuth, signInAnonymously }] =
+      await Promise.all([
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js"),
+        import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+      ]);
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+    await signInAnonymously(auth);
+    const dbRef = ref(db, "rooms/"+FIREBASE_ROOM);
+    fb = { app, db, dbRef, ref, onValue, set, get, serverTimestamp, auth };
+
+    // first load: prefer remote if it exists, else seed remote with local
+    const snap = await get(dbRef);
+    if(snap.exists()){
+      const remote = snap.val();
+      if(remote && remote.v===1){
+        state = mergeRemote(state, remote);
+        save(); renderAll();
+      }
+    } else {
+      pushToCloud();
+    }
+
+    // subscribe
+    onValue(dbRef, (s)=>{
+      if(fbSuppress) return;
+      const remote = s.val();
+      if(!remote || remote.v!==1) return;
+      // ignore if it's our own write echoing back
+      if(remote._lastWriter === clientId && Date.now()-remote._lastWriterAt < 2500) return;
+      state = mergeRemote(state, remote);
+      save();
+      renderAll();
+      toast("synced from cloud");
+    });
+
+    // mark cloud badge
+    const badge = document.createElement("span");
+    badge.className = "pill";
+    badge.style.cssText = "background:#eef4ea;border-color:#cdddc4;color:#2e6b3f";
+    badge.textContent = "● cloud sync on";
+    document.querySelector(".strip").appendChild(badge);
+
+    toast("cloud sync connected");
+  } catch(err){
+    console.warn("Firebase init failed:", err);
+    toast("cloud sync failed — see console");
+  }
+}
+
+const clientId = Math.random().toString(36).slice(2,10);
+
+function pushToCloud(){
+  if(!fb) return;
+  clearTimeout(fbWriteTimer);
+  fbWriteTimer = setTimeout(async ()=>{
+    try {
+      fbSuppress = true;
+      const payload = JSON.parse(JSON.stringify(state));
+      payload._lastWriter = clientId;
+      payload._lastWriterAt = Date.now();
+      await fb.set(fb.dbRef, payload);
+    } catch(e){ console.warn(e); }
+    finally { setTimeout(()=> fbSuppress=false, 200); }
+  }, 600);
+}
+
+/* Merge strategy:
+   - Comments are merged by id (union) so concurrent posts both survive
+   - Other fields: remote wins (last write wins)
+*/
+function mergeRemote(local, remote){
+  const merged = JSON.parse(JSON.stringify(remote));
+  // spreads
+  merged.spreads.forEach((rs,i)=>{
+    const ls = local.spreads?.[i]; if(!ls) return;
+    rs.tasks.forEach(rt=>{
+      const lt = ls.tasks?.find(x=>x.id===rt.id); if(!lt) return;
+      rt.comments = unionComments(lt.comments, rt.comments);
+    });
+  });
+  // misc
+  merged.misc.forEach(rm=>{
+    const lm = local.misc?.find(x=>x.id===rm.id); if(!lm) return;
+    rm.comments = unionComments(lm.comments, rm.comments);
+  });
+  delete merged._lastWriter; delete merged._lastWriterAt;
+  return merged;
+}
+function unionComments(a,b){
+  const map = new Map();
+  (a||[]).concat(b||[]).forEach(c=>{
+    if(!c.cid) c.cid = (c.who||"") + "|" + c.t + "|" + (c.body||"").slice(0,20);
+    map.set(c.cid, c);
+  });
+  return [...map.values()].sort((x,y)=>x.t-y.t);
+}
+
+// hook save() to also push
+const _origSave = save;
+window.save = function(){
+  _origSave();
+  pushToCloud();
+};
+// rebind the closures: easier — wrap localStorage call
+const _setItem = localStorage.setItem.bind(localStorage);
+localStorage.setItem = function(k,v){
+  _setItem(k,v);
+  if(k===LS_KEY) pushToCloud();
+};
+
+initFirebase();
+
+</script>
+</body>
+</html>
